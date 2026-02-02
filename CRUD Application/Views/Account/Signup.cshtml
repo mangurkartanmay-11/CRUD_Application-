@@ -1,0 +1,297 @@
+﻿@model CRUD_Application.Models.SignupViewModel
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<style>
+    body, html {
+        height: 100%;
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #0D1B2A 0%, #1B263B 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .signup-panel {
+        background-color: #f0f8ff;
+        border-radius: 20px;
+        padding: 50px 40px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        max-width: 650px;
+        width: 100%;
+        min-height: 650px;
+    }
+
+        .signup-panel h3 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 800;
+            font-size: 2rem;
+            color: #0D1B2A;
+        }
+
+    .profile-preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+        .profile-preview img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #0d6efd;
+            margin-bottom: 10px;
+        }
+
+    .toggle-password {
+        position: absolute;
+        right: -30px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    #warning {
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        border: none;
+        flex: 1 1 150px;
+    }
+
+    .btn-outline-secondary {
+        color: #6c757d;
+        border-radius: 8px;
+        flex: 1 1 150px;
+        text-align: center;
+        padding: 0.5rem 0.75rem;
+    }
+
+    header, footer {
+        display: none;
+    }
+</style>
+
+<div class="signup-panel">
+    <h3>Create Account</h3>
+
+    <form asp-action="Signup" method="post" enctype="multipart/form-data" onsubmit="return validateForm();">
+
+        <div class="profile-preview">
+            <img id="profilePreview" src="~/images/profile.png" alt="Profile Picture" />
+            <div style="display:flex; gap:10px; align-items:center;">
+                <input asp-for="ImageFile" type="file" class="form-control" id="ImageFileInput" onchange="previewImage(event)" />
+                <button type="button" class="btn btn-outline-secondary" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="clearProfileImage()">Clear</button>
+
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+          
+            <div class="col-md-6">
+                <label class="form-label"> Name *</label>
+                <input asp-for="UserName" class="form-control" id="UserName" />
+            </div>
+
+         
+            <div class="col-md-6">
+                <label class="form-label">Country</label>
+                <input asp-for="Country" list="countries" class="form-control" id="Country" />
+                <datalist id="countries">
+                    <option value="India (+91)"></option>
+                    <option value="United States (+1)"></option>
+                    <option value="United Kingdom (+44)"></option>
+                    <option value="Canada (+1)"></option>
+                    <option value="Australia (+61)"></option>
+                    <option value="Germany (+49)"></option>
+                    <option value="France (+33)"></option>
+                    <option value="Japan (+81)"></option>
+                    <option value="China (+86)"></option>
+                    <option value="Brazil (+55)"></option>
+                </datalist>
+            </div>
+
+       
+            <div class="col-md-6">
+                <label class="form-label">Mobile No.</label>
+                <input asp-for="MobileNo" class="form-control" id="MobileNo" />
+            </div>
+
+       
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" type="email" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">User Name *</label>
+                <input asp-for="LoginName" class="form-control" id="LoginName" />
+            </div>
+
+            
+            <div class="col-md-6 position-relative">
+                <label class="form-label">Password *</label>
+                <input asp-for="UserPass" class="form-control" type="password" id="UserPass" />
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+
+        </div>
+
+        <div id="warning" class="text-danger mt-3 mb-2" style="display:none;"></div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-success">Sign Up</button>
+            <a class="btn btn-outline-secondary" href="/Account/Login">Already have an account? Login</a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+
+      // cleare profile
+    const defaultProfileImage = document.getElementById('profilePreview').src;
+
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            document.getElementById('profilePreview').src = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function clearProfileImage() {
+        
+        var fileInput = document.getElementById('ImageFileInput');
+        fileInput.value = null;
+
+       
+        document.getElementById('profilePreview').src = defaultProfileImage;
+    }
+
+
+    var warning = document.getElementById("warning");
+
+   
+    function togglePassword() {
+        var passInput = document.getElementById("UserPass");
+        passInput.type = passInput.type === "password" ? "text" : "password";
+    }
+
+    // Profile image preview
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            document.getElementById('profilePreview').src = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    // Form validation for mandatory fields
+    function validateForm() {
+        var userName = document.getElementById("UserName").value.trim();
+        var country = document.getElementById("Country").value.trim();
+        var mobileNo = document.getElementById("MobileNo").value.trim();
+        var email = document.getElementById("Email").value.trim();
+        var loginName = document.getElementById("LoginName").value.trim();
+        var userPass = document.getElementById("UserPass").value.trim();
+
+        if (!userName || !country || !mobileNo || !loginName || !userPass) {
+            warning.style.display = "block";
+            warning.innerText = "Please fill all mandatory fields";
+            return false;
+        }
+        return true;
+    }
+          
+    var mobileInput = document.getElementById("MobileNo");
+    mobileInput.disabled = true;
+
+   
+    document.getElementById("Country").addEventListener("change", function() {
+        var countryValue = this.value;
+
+       
+        mobileInput.disabled = false;
+
+        
+        var match = countryValue.match(/\(\+(\d+)\)/);
+        if (match) {
+            var code = match[1];
+           
+            if (!mobileInput.value.startsWith("+" + code)) {
+                mobileInput.value = "+" + code + (mobileInput.value.replace(/^\+\d+/, ""));
+            }
+        }
+    });
+
+
+   
+    var existingUsers = JSON.parse('@Html.Raw(ViewBag.ExistingUsers)');
+
+
+    document.getElementById("MobileNo").addEventListener("input", function() {
+        var mobile = this.value.trim();
+        if (mobile.length >= 12) {
+            var exists = existingUsers.some(u => u.MobileNo === mobile);
+            if (exists) {
+                warning.style.display = "block";
+                warning.innerText = "Mobile number already exists!";
+            } else {
+                warning.style.display = "none";
+            }
+        } else {
+            warning.style.display = "none";
+        }
+    });
+
+    // Username uniqueness check
+    document.getElementById("LoginName").addEventListener("blur", function() {
+        var loginName = this.value.trim().toLowerCase();
+        if (loginName.length > 0) {
+            var exists = existingUsers.some(u => u.LoginName.toLowerCase() === loginName);
+            if (exists) {
+                warning.style.display = "block";
+                warning.innerText = "Username already exists!";
+            } else {
+                warning.style.display = "none";
+            }
+        }
+    });
+
+    // unique validaction
+    document.querySelector("form").addEventListener("submit", function(e) {
+        var mobile = document.getElementById("MobileNo").value.trim();
+        var loginName = document.getElementById("LoginName").value.trim().toLowerCase();
+
+        var mobileExists = existingUsers.some(u => u.MobileNo === mobile);
+        var loginExists = existingUsers.some(u => u.LoginName.toLowerCase() === loginName);
+
+        if (mobileExists || loginExists) {
+            e.preventDefault();
+            warning.style.display = "block";
+            warning.innerText = "Mobile number or username already exists!";
+        }
+    });
+</script>
+
+

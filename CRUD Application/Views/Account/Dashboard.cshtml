@@ -1,0 +1,236 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="full-screen d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column p-3">
+        <h4 class="text-center mb-4">Dashboard</h4>
+        <ul class="nav flex-column flex-fill">
+            <li class="nav-item mb-2">
+                <a class="nav-link d-flex align-items-center" href="#" id="usersLink">
+                    <img src="~/images/group.png" alt="Users" class="icon"> Users
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link d-flex align-items-center" href="#" id="othersLink">
+                    <img src="~/images/application.png" alt="Others" class="icon"> Others
+                </a>
+            </li>
+            <li class="nav-item mt-auto">
+                <a class="nav-link d-flex align-items-center" href="#" id="signoutLink">
+                    <img src="~/images/exit.png" alt="Signout" class="icon"> Signout
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-panel p-4" id="mainContent">
+        <h2>Welcome, @ViewBag.UserName</h2>
+
+        <!-- Logged-in profile -->
+        <div class="profile-section d-flex align-items-center mb-4">
+            <img src="@(ViewBag.ImageData != null ? $"data:image/png;base64,{ViewBag.ImageData}" : Url.Content("~/images/profile.png"))"
+                 alt="Profile Picture" class="profile-img" />
+            <div>
+                <p><strong>Name:</strong> @ViewBag.UserName</p>
+                <p><strong>Mobile:</strong> @ViewBag.MobileNo</p>
+                <p><strong>Country:</strong> @ViewBag.Country</p>
+                <p><strong>Account Created:</strong> @(ViewBag.CreatedDate != null ? ((DateTime)ViewBag.CreatedDate).ToString("dd MMM yyyy") : "N/A")</p>
+            </div>
+        </div>
+
+        <!-- Users list container -->
+        <div id="usersList" class="row g-3 mt-4"></div>
+    </div>
+</div>
+
+<style>
+    /* ============================
+       Full-screen & layout styling
+    ============================ */
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden; /* no horizontal scroll */
+        font-family: Arial, sans-serif;
+    }
+
+    /* Hide app name, privacy, home, footer */
+    header, .navbar, .site-title, .breadcrumb, footer, .footer, .app-name, .privacy-link, .home-link {
+        display: none !important;
+    }
+
+    /* Flex container */
+    .full-screen {
+        display: flex;
+        width: 100%;
+        height: 100vh;
+    }
+
+    /* Sidebar styling */
+    .sidebar {
+        width: 220px;
+        min-width: 220px;
+        background-color: #0D1B2A; /* deep blue */
+        color: #fff;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+    }
+
+        .sidebar h4 {
+            margin-bottom: 30px;
+        }
+
+    .nav-link {
+        cursor: pointer;
+        border-radius: 6px;
+        padding: 10px;
+        color: #fff;
+    }
+
+        .nav-link:hover {
+            background-color: #1B263B;
+            text-decoration: none;
+        }
+
+    ul.nav {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    li.mt-auto {
+        margin-top: auto;
+    }
+
+    .icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 10px;
+    }
+
+    /* Main panel styling */
+    .main-panel {
+        flex: 1;
+        background-color: #f0f8ff; /* login/signup left panel color */
+        padding: 40px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        box-sizing: border-box;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    /* Profile section */
+    .profile-section {
+        margin-bottom: 20px;
+    }
+
+    .profile-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin-right: 15px;
+        object-fit: cover;
+    }
+
+    /* User cards */
+    .user-card {
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+        transition: transform 0.2s;
+    }
+
+        .user-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+    .profile-section p {
+        margin: 2px 0;
+    }
+
+  
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Elements
+        var usersLink = document.getElementById("usersLink");
+        var usersList = document.getElementById("usersList");
+        var signoutLink = document.getElementById("signoutLink");
+        var mainContent = document.getElementById("mainContent");
+
+        // Users list click
+        if (usersLink && usersList) {
+            usersLink.addEventListener("click", function(e) {
+                e.preventDefault();
+                usersList.innerHTML = "";
+
+                fetch('@Url.Action("GetUsers", "Dashboard")')
+                    .then(response => response.json())
+                    .then(users => {
+                        if (!users || users.length === 0) {
+                            usersList.innerHTML = "<p>No users found.</p>";
+                            return;
+                        }
+
+                        users.forEach(user => {
+                            var col = document.createElement("div");
+                            col.className = "col-md-3 text-center mb-3";
+
+                            var card = document.createElement("div");
+                            card.className = "user-card";
+                            card.style.cursor = "pointer";
+
+                            var img = document.createElement("img");
+                            img.src = user.ImageData ? "data:image/png;base64," + user.ImageData : "/images/profile.png";
+                            img.style.width = "80px";
+                            img.style.height = "80px";
+                            img.style.borderRadius = "50%";
+                            img.style.marginBottom = "8px";
+                            img.alt = user.UserName || "Profile";
+
+                            var name = document.createElement("p");
+                            name.innerText = user.UserName && user.UserName.trim() !== "" ? user.UserName : "Unknown";
+                            name.style.fontWeight = "600";
+
+                            var date = document.createElement("p");
+                            date.innerText = "Joined: " + (user.CreatedDate && user.CreatedDate.trim() !== "" ? user.CreatedDate : "N/A");
+                            date.style.fontSize = "0.85rem";
+
+                            card.appendChild(img);
+                            card.appendChild(name);
+                            card.appendChild(date);
+
+                            card.addEventListener("click", function() {
+                                alert("You are not an admin. Edit/Update is restricted.");
+                            });
+
+                            col.appendChild(card);
+                            usersList.appendChild(col);
+                        });
+                    })
+                    .catch(err => console.error("Error fetching users:", err));
+            });
+        }
+
+        // Signout click
+        if(signoutLink && mainContent) {
+            signoutLink.addEventListener("click", function(e) {
+                e.preventDefault();
+                mainContent.innerHTML = "<p>Signing out...</p>";
+                setTimeout(function() {
+                    window.location.href = '/Account/Login';
+                }, 300);
+            });
+        }
+    });
+</script>
