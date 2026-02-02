@@ -52,7 +52,7 @@
     .toggle-password {
         position: absolute;
         right: -30px;
-        top: 50%;
+        top: 70%;
         transform: translateY(-50%);
         font-size: 1.2rem;
         cursor: pointer;
@@ -109,7 +109,7 @@
           
             <div class="col-md-6">
                 <label class="form-label"> Name *</label>
-                <input asp-for="UserName" class="form-control" id="UserName" />
+                <input asp-for="LoginName" class="form-control" id="LoginName" />
             </div>
 
          
@@ -144,14 +144,15 @@
 
             <div class="col-md-6">
                 <label class="form-label">User Name *</label>
-                <input asp-for="LoginName" class="form-control" id="LoginName" />
+                <input asp-for="UserName" class="form-control" id="UserName" />
+
             </div>
 
-            
-            <div class="col-md-6 position-relative">
+               <div class="col-md-6 position-relative">
                 <label class="form-label">Password *</label>
                 <input asp-for="UserPass" class="form-control" type="password" id="UserPass" />
-                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+                <span class="toggle-password" onclick="togglePassword()"
+                      style="position:absolute; top:55%; right:10px; transform:translateY(-0%); cursor:pointer;">👁️</span>
             </div>
 
         </div>
@@ -167,108 +168,47 @@
 </div>
 
 <script>
+    const warning = document.getElementById("warning");
+    const mobileInput = document.getElementById("MobileNo");
+    const loginInput = document.getElementById("LoginName");
+    const existingUsers = JSON.parse('@Html.Raw(ViewBag.ExistingUsers)');
 
-      // cleare profile
-    const defaultProfileImage = document.getElementById('profilePreview').src;
+    // Mobile input: enforce +91 + 10 digits
+    mobileInput.addEventListener("input", function () {
+        let val = this.value.trim();
 
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function () {
-            document.getElementById('profilePreview').src = reader.result;
-        };
-        reader.readAsDataURL(event.target.files[0]);
-    }
+        // Ensure starts with +91
+        if (!val.startsWith("+91")) {
+            val = "+91";
+        }
 
-    function clearProfileImage() {
-        
-        var fileInput = document.getElementById('ImageFileInput');
-        fileInput.value = null;
-
-       
-        document.getElementById('profilePreview').src = defaultProfileImage;
-    }
-
-
-    var warning = document.getElementById("warning");
-
-   
-    function togglePassword() {
-        var passInput = document.getElementById("UserPass");
-        passInput.type = passInput.type === "password" ? "text" : "password";
-    }
-
-    // Profile image preview
-    function previewImage(event) {
-        const reader = new FileReader();
-        reader.onload = function () {
-            document.getElementById('profilePreview').src = reader.result;
-        };
-        reader.readAsDataURL(event.target.files[0]);
-    }
-
-    // Form validation for mandatory fields
-    function validateForm() {
-        var userName = document.getElementById("UserName").value.trim();
-        var country = document.getElementById("Country").value.trim();
-        var mobileNo = document.getElementById("MobileNo").value.trim();
-        var email = document.getElementById("Email").value.trim();
-        var loginName = document.getElementById("LoginName").value.trim();
-        var userPass = document.getElementById("UserPass").value.trim();
-
-        if (!userName || !country || !mobileNo || !loginName || !userPass) {
+        // Extract digits after +91
+        let numberPart = val.slice(3).replace(/\D/g, ""); // only digits
+        if (numberPart.length > 10) {
+            numberPart = numberPart.slice(0, 10);
             warning.style.display = "block";
-            warning.innerText = "Please fill all mandatory fields";
-            return false;
-        }
-        return true;
-    }
-          
-    var mobileInput = document.getElementById("MobileNo");
-    mobileInput.disabled = true;
-
-   
-    document.getElementById("Country").addEventListener("change", function() {
-        var countryValue = this.value;
-
-       
-        mobileInput.disabled = false;
-
-        
-        var match = countryValue.match(/\(\+(\d+)\)/);
-        if (match) {
-            var code = match[1];
-           
-            if (!mobileInput.value.startsWith("+" + code)) {
-                mobileInput.value = "+" + code + (mobileInput.value.replace(/^\+\d+/, ""));
-            }
-        }
-    });
-
-
-   
-    var existingUsers = JSON.parse('@Html.Raw(ViewBag.ExistingUsers)');
-
-
-    document.getElementById("MobileNo").addEventListener("input", function() {
-        var mobile = this.value.trim();
-        if (mobile.length >= 12) {
-            var exists = existingUsers.some(u => u.MobileNo === mobile);
-            if (exists) {
-                warning.style.display = "block";
-                warning.innerText = "Mobile number already exists!";
-            } else {
-                warning.style.display = "none";
-            }
+            warning.innerText = "Mobile number cannot exceed 10 digits after country code!";
         } else {
             warning.style.display = "none";
         }
+
+        this.value = "+91" + numberPart;
+
+        // Check uniqueness when full number entered
+        if (numberPart.length === 10) {
+            const exists = existingUsers.some(u => u.MobileNo === this.value);
+            if (exists) {
+                warning.style.display = "block";
+                warning.innerText = "Mobile number already exists!";
+            }
+        }
     });
 
-    // Username uniqueness check
-    document.getElementById("LoginName").addEventListener("blur", function() {
-        var loginName = this.value.trim().toLowerCase();
+    // Username uniqueness
+    loginInput.addEventListener("blur", function () {
+        const loginName = this.value.trim().toLowerCase();
         if (loginName.length > 0) {
-            var exists = existingUsers.some(u => u.LoginName.toLowerCase() === loginName);
+            const exists = existingUsers.some(u => u.LoginName.toLowerCase() === loginName);
             if (exists) {
                 warning.style.display = "block";
                 warning.innerText = "Username already exists!";
@@ -278,20 +218,47 @@
         }
     });
 
-    // unique validaction
-    document.querySelector("form").addEventListener("submit", function(e) {
-        var mobile = document.getElementById("MobileNo").value.trim();
-        var loginName = document.getElementById("LoginName").value.trim().toLowerCase();
+    // Form submit validation
+    function validateForm() {
+        const userName = document.getElementById("UserName").value.trim();
+        const country = document.getElementById("Country").value.trim();
+        const mobileNo = mobileInput.value.trim();
+        const loginName = loginInput.value.trim();
+        const userPass = document.getElementById("UserPass").value.trim();
 
-        var mobileExists = existingUsers.some(u => u.MobileNo === mobile);
-        var loginExists = existingUsers.some(u => u.LoginName.toLowerCase() === loginName);
-
-        if (mobileExists || loginExists) {
-            e.preventDefault();
+        if (!userName || !country || !mobileNo || !loginName || !userPass) {
             warning.style.display = "block";
-            warning.innerText = "Mobile number or username already exists!";
+            warning.innerText = "Please fill all mandatory fields";
+            return false;
         }
-    });
+
+        if (!/^\+91\d{10}$/.test(mobileNo)) {
+            warning.style.display = "block";
+            warning.innerText = "Mobile number must start with +91 and be 10 digits!";
+            return false;
+        }
+
+        if (existingUsers.some(u => u.MobileNo === mobileNo)) {
+            warning.style.display = "block";
+            warning.innerText = "Mobile number already exists!";
+            return false;
+        }
+
+        if (existingUsers.some(u => u.LoginName.toLowerCase() === loginName.toLowerCase())) {
+            warning.style.display = "block";
+            warning.innerText = "Username already exists!";
+            return false;
+        }
+
+        warning.style.display = "none";
+        return true;
+    }
+        function togglePassword() {
+        const passInput = document.getElementById("UserPass");
+        if (!passInput) return;
+        passInput.type = passInput.type === "password" ? "text" : "password";
+    }
 </script>
+
 
 

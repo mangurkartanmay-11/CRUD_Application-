@@ -6,7 +6,7 @@
         height: 100%;
         margin: 0;
         font-family: Arial, sans-serif;
-        background: linear-gradient(135deg, #0D1B2A 0%, #1B263B 100%); /* Two shades of dark blue */
+        background: linear-gradient(135deg, #0D1B2A 0%, #1B263B 100%); 
         display: flex;
         justify-content: center;
         align-items: center;
@@ -14,25 +14,43 @@
 
     /* Center login panel */
     .login-panel {
-        background-color: #87CEEB; /* Sky blue */
+        background-color: #87CEEB;
         border-radius: 20px;
         box-shadow: 0 12px 30px rgba(0,0,0,0.4);
         display: flex;
-        max-width: 1200px; /* Increase max width */
-        width: 120%; /* Optional: relative width for large screens */
+        width: 25vw; \
+        max-width: 1600px;
         min-height: 600px;
         overflow: hidden;
-        transform: scale(1.05);
     }
+
+    /* Tablet */
+    @@media (max-width: 768px) {
+        .login-panel {
+            width: 90vw; 
+            min-height: auto;
+            flex-direction: column;
+        }
+    }
+
+    /* Small mobile */
+    @@media (max-width: 480px) {
+        .login-panel {
+            width: 95vw;
+            border-radius: 12px;
+        }
+    }
+
+
 
 
     .login-left, .login-right {
         flex: 1;
-        padding: 60px 50px; /* Increased padding for spacious look */
+        padding: 60px 50px; 
     }
 
     .login-left {
-        background-color: #f0f8ff; /* lighter sky blue for contrast */
+        background-color: #f0f8ff;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -47,7 +65,7 @@
         }
 
     .login-right {
-        background-color: #b0c4de; /* Placeholder for future image */
+        background-color: #b0c4de; 
         display: flex;
         justify-content: center;
         align-items: center;
@@ -71,7 +89,6 @@
         display: none !important;
     }
 
-   
 </style>
 
 
@@ -82,14 +99,15 @@
         <h2>Welcome Back</h2>
         <form asp-action="Login" method="post" class="login-form">
             <div class="mb-3">
-                <label asp-for="UserName" class="form-label">Login Name</label>
+                <label asp-for="UserName" class="form-label">UserName</label>
                 <input asp-for="UserName" class="form-control" placeholder="Enter your login name" />
                 <span asp-validation-for="UserName" class="text-danger"></span>
             </div>
 
             <div class="mb-3 position-relative">
                 <label asp-for="UserPass" class="form-label">Password</label>
-                <input asp-for="UserPass" class="form-control" placeholder="Enter your password" type="password" />
+                <input asp-for="UserPass" id="UserPass" class="form-control" placeholder="Enter your password" type="password" />
+
                 <span class="toggle-password" onclick="togglePassword()"
                       style="position:absolute; top:38px; right:10px;">
                     👁️
@@ -122,15 +140,11 @@
         </form>
     </div>
 
-    <!-- Right Panel: Placeholder for Image -->
-    <div class="login-right">
-        <span style="color:#444;">[Image Placeholder]</span>
-    </div>
 </div>
 
 <script>
     function togglePassword() {
-        var input = document.querySelector('input[asp-for="UserPass"]');
+        var input = document.getElementById("UserPass");
         if (input.type === "password") {
             input.type = "text";
         } else {
@@ -138,3 +152,5 @@
         }
     }
 </script>
+
+
